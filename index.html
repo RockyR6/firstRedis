@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebSocket Chat</title>
+</head>
+<body>
+    <h1>WebSocket Chat Test</h1>
+    <div>
+        <input type="text" placeholder="Type a message..." id="message-input"/>
+        <button id="send-button">Send</button>
+        <ul id="messages-container"></ul>
+    </div>
+    <script>
+        // DOM elements
+        const messageInput = document.getElementById("message-input");
+        const sendButton = document.getElementById("send-button");
+        const messagesContainer = document.getElementById("messages-container");
+
+
+        // Get the current port from the window location
+        const {port} = window.location;
+        // Create a new WebSocket connection to the server using the current port
+        const connection = new WebSocket(`ws://localhost:${port}`);
+        // When the connection is opened, send a message to the server
+        connection.onopen = () => {
+            // // Send a message to the server indicating that the client is connected
+            // connection.send("Hello from the client")
+            // Listen for messages from the server
+            connection.onmessage = (message) => {
+                // Add the received message to the messages container
+                console.log("Received message from server:", message)
+
+                const rawData = message.data;
+                // Parse the raw data as JSON
+                const parsedData = JSON.parse(rawData)
+                // Extract the message from the parsed data
+                const text = parsedData.message;
+
+                const listItem = document.createElement("li")
+                listItem.innerText = text;
+                messagesContainer.appendChild(listItem);
+            }
+              sendButton.addEventListener("click", (event) => {
+                const value = messageInput.value;
+                connection.send(JSON.stringify({ message: value }))
+            })
+        };
+    </script>
+</body>
+</html>
